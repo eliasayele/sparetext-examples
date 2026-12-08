@@ -78,6 +78,8 @@ These texts are real and go to real people.
 | Read a conversation | `get_conversation` | Or `list_conversations` for the latest threads |
 | Find someone's number by name | `find_contact` | Confirm the match with the user before sending |
 | Search texts | `list_messages` | Filter by direction, status, contact or words |
+| See what's scheduled | `list_scheduled` | Scheduled texts, recurring texts' coming ones, drafts with a time; `from` and `to` for a range |
+| Move a scheduled text, send it now, or change its words | `reschedule_text` | `id` (or `batch_id` for a whole send) with `send_at`, `send_now` or `text`; confirm with the user first |
 | Stop a scheduled or waiting text | `cancel_text` | Works until the phone takes it |
 | See the phones and whether they're online | `list_devices` | Pick a phone with `device_id` on a send |
 | Use a saved message | `list_templates`, then `send_sms` with `template_id` and `vars` | |

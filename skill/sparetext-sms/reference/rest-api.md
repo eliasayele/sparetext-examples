@@ -73,6 +73,34 @@ Answer `{"devices": [...]}` with `name`, `platform`, `mode`, `online`,
 `enabled`, `isDefault` and `queued`. Check one is online before promising a
 quick delivery.
 
+## Scheduled texts: list, move, change
+
+```bash
+curl -sS -G "$TA/scheduled" -H "$AUTH" \
+  --data-urlencode "from=2026-12-08T00:00:00Z" --data-urlencode "to=2026-12-15T00:00:00Z"
+```
+
+Answer `{"items": [{"id", "kind", "status", "at", "to", "text", ...}], "total",
+"timeZone", "hasMore"}`, soonest first: texts sent with `scheduledAt` (`kind:
+"once"`), recurring texts' coming ones, drafts with a time (they go only when
+the user sends them) and campaigns that start later. Without `from`, everything
+still waiting. Filters: `kind`, `status`, `deviceId`, `q`; pages with `offset`
+and `limit`.
+
+Move one, send it now (`"scheduledAt": null`), or change its words, until its
+phone takes it:
+
+```bash
+jq -n --arg at "2026-12-10T15:00:00Z" '{scheduledAt: $at}' |
+  curl -sS -X PATCH "$TA/messages/msg_20261027_k3j9x2ab" -H "$AUTH" -H 'content-type: application/json' --data-binary @-
+jq -n --arg text "See you at 11 instead." '{text: $text}' |
+  curl -sS -X PATCH "$TA/messages/msg_20261027_k3j9x2ab" -H "$AUTH" -H 'content-type: application/json' --data-binary @-
+curl -sS -X POST "$TA/batches/<batchId>/reschedule" -H "$AUTH" -H 'content-type: application/json' \
+  -d '{"scheduledAt": "2026-12-10T15:00:00Z"}'     # a whole send together
+```
+
+Each answers `409` once the phone has taken the text.
+
 ## Cancel
 
 ```bash
