@@ -23,9 +23,15 @@ Answer `202 {"batchId", "messages": [{"id", "status", ...}]}`. Fields:
 
 - `to`: a number or a list of up to 100, in E.164 form.
 - `text`: up to 1,600 characters.
-- Optional: `deviceId` (which phone), `scheduledAt` (ISO 8601, up to 30 days
-  ahead), `ttl` (seconds after which an unsent text is dropped, such as `300`
-  for a one-time code).
+- Optional: `scheduledAt` (ISO 8601, up to 30 days ahead), `ttl` (seconds
+  after which an unsent text is dropped, such as `300` for a one-time code).
+- Optional: `deviceId` (which phone). Leave it out unless the user chose a
+  phone. Sparetext then sends from the phone this person already texts with
+  (the same number every time), or else the default phone. When the account
+  shares sends among its phones (Settings, Sending), someone new goes to the
+  online phone that has sent the least this hour, for one request to many
+  people and for one request a text alike. Naming `deviceId` or `sim` switches
+  that off for the request.
 - Optional header `Idempotency-Key: <your own id>`, so a retry never sends
   twice.
 

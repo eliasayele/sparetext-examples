@@ -81,7 +81,7 @@ These texts are real and go to real people.
 | See what's scheduled | `list_scheduled` | Scheduled texts, recurring texts' coming ones, drafts with a time; `from` and `to` for a range |
 | Move a scheduled text, send it now, or change its words | `reschedule_text` | `id` (or `batch_id` for a whole send) with `send_at`, `send_now` or `text`; confirm with the user first |
 | Stop a scheduled or waiting text | `cancel_text` | Works until the phone takes it |
-| See the phones and whether they're online | `list_devices` | Pick a phone with `device_id` on a send |
+| See the phones and whether they're online | `list_devices` | Leave `device_id` off a send unless the user chose a phone: Sparetext keeps each person on the number they know and, when the account shares sends among its phones, spreads the load |
 | Use a saved message | `list_templates`, then `send_sms` with `template_id` and `vars` | |
 
 The server has more tools, for campaigns to opted-in lists and US toll-free
