@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "sparetext": { "type": "http", "url": "https://sparetext.dev/mcp" }
+  }
+}

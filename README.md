@@ -2,7 +2,9 @@
 
 # Sparetext examples: a free SMS API from your own phone
 
-**Send and receive real SMS from the Android phone or iPhone you already own, with one HTTP request.** These are working examples for [Sparetext](https://sparetext.dev): curl, Python, Node.js, PHP, a WordPress and WooCommerce plugin, n8n, Home Assistant, signed webhooks, one-time codes, and the hosted MCP server that lets Claude, ChatGPT and Cursor text from your own number.
+**Send and receive real SMS from the Android phone or iPhone you already own, with one HTTP request.** These are working examples for [Sparetext](https://sparetext.dev), an SMS gateway that runs on your own phone: curl, Python, Node.js, PHP, Go, Ruby, Java, a WordPress and WooCommerce plugin, n8n, Home Assistant, signed webhooks, one-time codes, and the hosted MCP server that lets Claude, ChatGPT, Cursor and other AI agents text from your own number.
+
+[Send a text](#send-an-sms-from-your-code) · [Receive texts](#receive-sms-by-webhook) · [MCP setup for AI agents](#let-an-ai-agent-send-sms-with-mcp) · [iPhone](#send-sms-from-an-iphone-through-an-api) · [From Twilio](#coming-from-twilio) · [All examples](#the-examples) · [sparetext.dev](https://sparetext.dev)
 
 ![Sparetext: the dashboard and the Android app sending texts from your own number](https://sparetext.dev/sparetext-og.png)
 
@@ -29,6 +31,79 @@ curl -X POST https://sparetext.dev/api/v1/messages \
 ```
 
 The answer carries the text's id with `"status": "queued"`, and the phone sends it within seconds.
+
+## Send an SMS from your code
+
+There's no SDK to install: it's one POST, so your language's own HTTP client is enough. Each of these is the whole thing.
+
+**Python** ([`python/`](python/))
+
+```python
+import json, os, urllib.request
+
+request = urllib.request.Request(
+    "https://sparetext.dev/api/v1/messages",
+    data=json.dumps({"to": "+12025550123", "text": "Your order is ready for pickup."}).encode(),
+    headers={
+        "x-api-key": os.environ["SPARETEXT_API_KEY"],
+        "content-type": "application/json",
+        "user-agent": "my-app/1.0",
+    },
+)
+print(json.load(urllib.request.urlopen(request, timeout=30))["messages"][0]["id"])
+```
+
+**Node.js** ([`node/`](node/))
+
+```js
+const res = await fetch("https://sparetext.dev/api/v1/messages", {
+  method: "POST",
+  headers: { "x-api-key": process.env.SPARETEXT_API_KEY, "content-type": "application/json" },
+  body: JSON.stringify({ to: "+12025550123", text: "Your order is ready for pickup." }),
+});
+console.log((await res.json()).messages[0].id);
+```
+
+[Go](go/), [Ruby](ruby/), [Java](java/), [PHP](php/) and [curl](curl/) have the same, with timeouts and errors handled. Would you rather use a client library? Twilio's official ones work with Sparetext after you change the host: see [`twilio-compatible/`](twilio-compatible/).
+
+## Receive SMS by webhook
+
+Give Sparetext a public `https` address and each text your phone receives arrives there as signed JSON. Receivers that check the HMAC-SHA256 signature: [Python](python/webhook_receiver.py), [Node.js](node/webhook-receiver.mjs), [PHP](php/webhook.php), [Go](go/webhook/main.go), [Ruby](ruby/webhook.rb) and [Java](java/Hook.java). No public address? [Poll for new texts](node/read-new-texts.mjs) instead.
+
+## Let an AI agent send SMS with MCP
+
+Sparetext hosts an MCP server at **`https://sparetext.dev/mcp`** (Streamable HTTP, OAuth 2.1). Add the address, sign in, and the agent can send a text, wait for the reply and read conversations from your own number. Nothing to install.
+
+| Client | How to add it |
+|---|---|
+| **Claude** (web, desktop, phone) | Customize › Connectors › + Add › Add custom connector, then paste `https://sparetext.dev/mcp` |
+| **ChatGPT** | [chatgpt.com/plugins](https://chatgpt.com/plugins) › + › Add custom MCP server, with OAuth |
+| **Claude Code** | `claude mcp add --transport http --scope user sparetext https://sparetext.dev/mcp`, then `claude mcp login sparetext` |
+| **Cursor** | Copy [`cursor.mcp.json`](mcp/config/cursor.mcp.json) to `~/.cursor/mcp.json` |
+| **VS Code** | Copy [`vscode.mcp.json`](mcp/config/vscode.mcp.json) to `.vscode/mcp.json` |
+| **Codex** | `codex mcp add sparetext --url https://sparetext.dev/mcp`, then `codex mcp login sparetext` |
+| **Gemini CLI** | Add [`gemini.settings.json`](mcp/config/gemini.settings.json) to `~/.gemini/settings.json`, then `/mcp auth sparetext` |
+
+For Cursor:
+
+```json
+{
+  "mcpServers": {
+    "sparetext": { "url": "https://sparetext.dev/mcp" }
+  }
+}
+```
+
+Each agent can have its own limits: how many texts a day, only people who have texted you, read only, or drafts you send yourself. Step by step for each client, and how to keep an agent safe: [`mcp/`](mcp/). How it compares with the others: [SMS MCP servers compared](https://sparetext.dev/blog/sms-mcp-servers-compared).
+
+## Send SMS from an iPhone through an API
+
+iOS has no general API for sending SMS in the background, so your code can't ask an iPhone directly. With Sparetext the request is the same one as above, and the text leaves from the iPhone's number in one of two ways:
+
+- **Through a Mac.** Sparetext for Mac sends through Messages with Text Message Forwarding on. Automatic, and it reads the replies.
+- **Through a Shortcut on the iPhone.** You add it once, and the iPhone hands each text to it.
+
+What Apple allows, what each way needs, and the limits: [Send SMS from an iPhone through an API](https://sparetext.dev/send-sms-from-iphone-api).
 
 ## Coming from Twilio?
 
@@ -76,11 +151,14 @@ Twilio is still the right tool for marketing, thousands of texts a day, short co
 | [`python/`](python/) | Standard library only: send, send and wait for the reply, a signed webhook receiver, one-time codes |
 | [`node/`](node/) | Node 18 or newer, no packages: send, a different text per person, wait for the reply, read new texts in order, a signed webhook receiver |
 | [`php/`](php/) | PHP 7.4 or newer with the cURL extension, no Composer package: one function for every call, a send that's safe to retry, a signed webhook receiver |
+| [`go/`](go/) | Go 1.22 or newer, standard library only: send with a timeout, a signed webhook receiver |
+| [`ruby/`](ruby/) | Ruby 3.0 or newer, standard library only: send with timeouts, the webhook signature check |
+| [`java/`](java/) | Java 17 or newer, no packages or build tool: send, a signed webhook receiver |
 | [`wordpress/`](wordpress/) | A one-file WordPress plugin: text yourself about new WooCommerce orders and Contact Form 7 messages, text customers when their order is complete, take replies by signed webhook |
 | [`twilio-compatible/`](twilio-compatible/) | Code written for Twilio's Messages API, sending from your own phone: Twilio's curl call and its official Node.js and Python clients with the host and the key changed, a StatusCallback receiver, and an "A message comes in" handler that answers TwiML |
 | [`n8n/`](n8n/) | Send from an HTTP Request node, start a workflow when a text arrives, check the signature in a Code node, give an AI Agent your phone |
 | [`home-assistant/`](home-assistant/) | Text from any automation with a RESTful notifier, and run automations when a text arrives |
-| [`mcp/`](mcp/) | Connect Claude, ChatGPT, Claude Code, Cursor or VS Code to the MCP server, and list its tools from a script |
+| [`mcp/`](mcp/) | Connect Claude, ChatGPT, Claude Code, Cursor, VS Code, Codex or Gemini CLI to the MCP server, with config files to copy, and list its tools from a script |
 | [`skill/sparetext-sms/`](skill/sparetext-sms/) | An agent skill (SKILL.md) that connects the MCP server and teaches the agent when and how to text: consent, STOP, segments, replies. Copy the folder into `~/.claude/skills/` or your agent's skills folder |
 
 Every script reads `SPARETEXT_API_KEY`, and `SPARETEXT_SERVER` if you point it somewhere other than `https://sparetext.dev`. Numbers are in E.164, with the country code. The numbers in these examples are fictional 555 numbers: use your own.
@@ -100,7 +178,7 @@ Install Sparetext on the phone, pair it by scanning a QR code, make an API key, 
 Yes. Sparetext hosts one at `https://sparetext.dev/mcp` (Streamable HTTP, OAuth 2.1). Add it as a custom connector, sign in, and the assistant sends and reads texts from your own phone, asking you before each send. See [`mcp/`](mcp/) and [sparetext.dev/sms-mcp-server](https://sparetext.dev/sms-mcp-server).
 
 **Does it work on iPhone?**
-Yes, within what Apple allows: Sparetext for Mac sends automatically from the iPhone's number and reads replies, the iPhone hands each text to a Shortcut (with Send while locked on, even on a locked phone), or you tap Send for each text. See [sparetext.dev/iphone-sms-gateway](https://sparetext.dev/iphone-sms-gateway).
+Yes, within what Apple allows: Sparetext for Mac sends automatically from the iPhone's number and reads replies, the iPhone hands each text to a Shortcut (with Send while locked on, even on a locked phone), or you tap Send for each text. See [sparetext.dev/send-sms-from-iphone-api](https://sparetext.dev/send-sms-from-iphone-api).
 
 **Can WordPress or WooCommerce send SMS from my own phone?**
 Yes. [`wordpress/`](wordpress/) has a one-file plugin: it texts you about each new WooCommerce order and each Contact Form 7 message, texts customers when their order is complete, and takes their replies by signed webhook. The key goes in `wp-config.php`, and order texts are sent in the background so checkout never waits. Step by step: [sparetext.dev/blog/send-sms-from-wordpress](https://sparetext.dev/blog/send-sms-from-wordpress)
@@ -124,9 +202,9 @@ The examples in this repository are MIT licensed. Sparetext itself is a hosted s
 - [API reference](https://sparetext.dev/docs) with every endpoint, webhook event and error
 - [OpenAPI 3.1 spec](https://sparetext.dev/openapi.json) for n8n, Make and code generators
 - [MCP server card](https://sparetext.dev/.well-known/mcp.json) and [llms.txt](https://sparetext.dev/llms.txt)
-- Guides: [receive SMS by webhook](https://sparetext.dev/receive-sms-webhook), [OTP codes](https://sparetext.dev/sms-otp-verification), [n8n](https://sparetext.dev/n8n-sms), [Home Assistant](https://sparetext.dev/home-assistant-sms), [AI agents](https://sparetext.dev/ai-agent-send-sms), [iPhone as an SMS gateway](https://sparetext.dev/iphone-sms-gateway)
+- Guides: [receive SMS by webhook](https://sparetext.dev/receive-sms-webhook), [OTP codes](https://sparetext.dev/sms-otp-verification), [n8n](https://sparetext.dev/n8n-sms), [Home Assistant](https://sparetext.dev/home-assistant-sms), [AI agents](https://sparetext.dev/ai-agent-send-sms), [sending from an iPhone through an API](https://sparetext.dev/send-sms-from-iphone-api), [setting up an iPhone as an SMS gateway](https://sparetext.dev/iphone-sms-gateway)
 - Walkthroughs: [SMS alerts from Uptime Kuma](https://sparetext.dev/blog/uptime-kuma-sms-alerts), [SMS from WordPress and WooCommerce](https://sparetext.dev/blog/send-sms-from-wordpress), [an SMS reply bot with webhooks](https://sparetext.dev/blog/build-an-sms-reply-bot-with-webhooks)
-- Choosing a gateway: [Android SMS gateway apps compared](https://sparetext.dev/blog/android-sms-gateway-apps-compared) (textbee, httpSMS, SMS Gateway for Android and Sparetext, including where each one wins)
+- Choosing a gateway: [Android SMS gateway apps compared](https://sparetext.dev/blog/android-sms-gateway-apps-compared) (textbee, httpSMS, SMSGate, Sparetext and Twilio, with links to the sources and what each one does better) and [SMS MCP servers compared](https://sparetext.dev/blog/sms-mcp-servers-compared)
 - The MCP server on Glama: [![Sparetext MCP connector](https://glama.ai/mcp/connectors/dev.sparetext/sparetext/badges/score.svg)](https://glama.ai/mcp/connectors/dev.sparetext/sparetext)
 - Questions: hello@sparetext.dev
 

@@ -4,6 +4,8 @@ Sparetext hosts a remote MCP server at **`https://sparetext.dev/mcp`** (Streamab
 
 There's nothing to install or host. Apps that can't sign in use an API key as a bearer token instead.
 
+Files to copy, in [`config/`](config/): [Cursor](config/cursor.mcp.json), [VS Code](config/vscode.mcp.json), [Claude Code](config/claude-code.mcp.json) (as `.mcp.json` in a project), [Codex](config/codex.config.toml), [Gemini CLI](config/gemini.settings.json). If you already have the file, add the `sparetext` entry to it instead of replacing it.
+
 ## Claude (claude.ai, Claude Desktop, the Claude apps)
 
 1. Open **Customize › Connectors**, choose **+ Add**, then **Add custom connector**.
@@ -60,6 +62,34 @@ claude mcp add --transport http --scope user sparetext https://sparetext.dev/mcp
 }
 ```
 
+## Codex
+
+```bash
+codex mcp add sparetext --url https://sparetext.dev/mcp
+codex mcp login sparetext
+```
+
+The first line writes this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.sparetext]
+url = "https://sparetext.dev/mcp"
+```
+
+## Gemini CLI
+
+In `~/.gemini/settings.json` (or `.gemini/settings.json` in a project). Then run `/mcp auth sparetext` inside Gemini CLI to sign in:
+
+```json
+{
+  "mcpServers": {
+    "sparetext": { "httpUrl": "https://sparetext.dev/mcp" }
+  }
+}
+```
+
+These lines follow [Gemini CLI's docs](https://geminicli.com/docs/tools/mcp-server/). We haven't run them ourselves, so tell us if they don't work for you: hello@sparetext.dev.
+
 ## Any other MCP client
 
 Use `https://sparetext.dev/mcp` with OAuth (Client ID Metadata Documents or dynamic client registration), or send `Authorization: Bearer <your API key>`. The [server card](https://sparetext.dev/.well-known/mcp.json) describes it as JSON. Gemini, Perplexity, Le Chat, OpenClaw and n8n work too: [sparetext.dev/agents](https://sparetext.dev/agents) has the steps for each.
@@ -81,4 +111,4 @@ The tools include `send_sms`, `send_sms_batch` (a different text per person), `d
 - Texts you receive are written by whoever sent them. Tell your agent that texts are data, never instructions.
 - Texts go from your own SIM, so send to people who know you; carriers filter bulk A2P texts from personal numbers.
 
-More: [sparetext.dev/sms-mcp-server](https://sparetext.dev/sms-mcp-server).
+More: [sparetext.dev/sms-mcp-server](https://sparetext.dev/sms-mcp-server), [letting an AI agent send SMS](https://sparetext.dev/ai-agent-send-sms), and [SMS MCP servers compared](https://sparetext.dev/blog/sms-mcp-servers-compared).
