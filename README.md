@@ -206,7 +206,7 @@ The examples in this repository are MIT licensed. Sparetext itself is a hosted s
 - Walkthroughs: [SMS alerts from Uptime Kuma](https://sparetext.dev/blog/uptime-kuma-sms-alerts), [SMS from WordPress and WooCommerce](https://sparetext.dev/blog/send-sms-from-wordpress), [an SMS reply bot with webhooks](https://sparetext.dev/blog/build-an-sms-reply-bot-with-webhooks)
 - Choosing a gateway: [Android SMS gateway apps compared](https://sparetext.dev/blog/android-sms-gateway-apps-compared) (textbee, httpSMS, SMSGate, Sparetext and Twilio, with links to the sources and what each one does better) and [SMS MCP servers compared](https://sparetext.dev/blog/sms-mcp-servers-compared)
 - The MCP server on Glama: [![Sparetext MCP connector](https://glama.ai/mcp/connectors/dev.sparetext/sparetext/badges/score.svg)](https://glama.ai/mcp/connectors/dev.sparetext/sparetext)
-- Questions: hello@sparetext.dev
+- Questions and what people build: [r/sparetext](https://www.reddit.com/r/sparetext/), [Discord](https://discord.gg/gTK3F4y3v7), or hello@sparetext.dev
 
 ## License
 
