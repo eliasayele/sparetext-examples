@@ -1,10 +1,10 @@
 <img src="https://sparetext.dev/sparetext-logo.png" alt="Sparetext logo" width="72" height="72">
 
-# Sparetext examples: a free SMS API from your own phone
+# Android SMS gateway with a REST API, Sparetext examples
 
-**Send and receive real SMS from the Android phone or iPhone you already own, with one HTTP request.** These are working examples for [Sparetext](https://sparetext.dev), an SMS gateway that runs on your own phone: curl, Python, Node.js, PHP, Go, Ruby, Java, a WordPress and WooCommerce plugin, n8n, Home Assistant, signed webhooks, one-time codes, and the hosted MCP server that lets Claude, ChatGPT, Cursor and other AI agents text from your own number.
+**Send and receive real SMS from the Android phone you already own, with one HTTP request. An iPhone works too.** These are working examples for [Sparetext](https://sparetext.dev), an SMS gateway that runs on your own phone, with curl, Python, Node.js, PHP, Go, Ruby, Java, a WordPress and WooCommerce plugin, n8n, Home Assistant, signed webhooks, one-time codes, and the hosted MCP server that lets Claude, ChatGPT, Cursor and other AI agents text from your own number.
 
-[Send a text](#send-an-sms-from-your-code) · [Receive texts](#receive-sms-by-webhook) · [MCP setup for AI agents](#let-an-ai-agent-send-sms-with-mcp) · [iPhone](#send-sms-from-an-iphone-through-an-api) · [From Twilio](#coming-from-twilio) · [All examples](#the-examples) · [sparetext.dev](https://sparetext.dev)
+[Send a text](#send-an-sms-from-your-code) · [Receive texts](#receive-sms-by-webhook) · [MCP setup for AI agents](#let-an-ai-agent-send-sms-with-mcp) · [iPhone](#send-sms-from-an-iphone-through-an-api) · [From Twilio](#coming-from-twilio) · [textbee, httpSMS and SMSGate](#comparing-textbee-httpsms-and-smsgate) · [All examples](#the-examples) · [sparetext.dev](https://sparetext.dev)
 
 ![Sparetext: the dashboard and the Android app sending texts from your own number](https://sparetext.dev/sparetext-og.png)
 
@@ -14,7 +14,8 @@
 - Texts go out from the phone's own SIM, so people see your number, and their replies come back to the same phone and on to your code.
 - **Free:** 1 phone and 300 texts a month with every feature, no card. No Twilio account, no number to rent and no fee per text: your carrier plan pays for the texts. [Pro](https://sparetext.dev/pricing) adds phones and texts.
 - **Android** sends by itself in the background and reports `sent` and `delivered` from the carrier's delivery reports.
-- **iPhone** sends within what Apple allows: Sparetext for Mac sends automatically through Messages from the iPhone's number, or the iPhone hands each text to a Shortcut you add once (with Send while locked on, that works on a locked phone too), or you tap Send for each text.
+- **iPhone** sends within what Apple allows, by itself through Sparetext for Mac or a Shortcut, or with your tap on each text.
+- **The Android app that sends and receives is open source.** [sparetext-android](https://github.com/eliasayele/sparetext-android), GPL-3.0.
 
 ## Quick start
 
@@ -94,14 +95,16 @@ For Cursor:
 }
 ```
 
+The server has its own repository with every tool, one-click installs and a comparison with textbee, Twilio and SMS8, [sparetext-mcp](https://github.com/eliasayele/sparetext-mcp).
+
 Each agent can have its own limits: how many texts a day, only people who have texted you, read only, or drafts you send yourself. Step by step for each client, and how to keep an agent safe: [`mcp/`](mcp/). How it compares with the others: [SMS MCP servers compared](https://sparetext.dev/blog/sms-mcp-servers-compared).
 
 ## Send SMS from an iPhone through an API
 
 iOS has no general API for sending SMS in the background, so your code can't ask an iPhone directly. With Sparetext the request is the same one as above, and the text leaves from the iPhone's number in one of two ways:
 
-- **Through a Mac.** Sparetext for Mac sends through Messages with Text Message Forwarding on. Automatic, and it reads the replies.
-- **Through a Shortcut on the iPhone.** You add it once, and the iPhone hands each text to it.
+- **Through a Mac.** Sparetext for Mac sends by itself and reads the replies.
+- **Through a Shortcut on the iPhone.** You add it once, and no Mac is needed to send.
 
 What Apple allows, what each way needs, and the limits: [Send SMS from an iPhone through an API](https://sparetext.dev/send-sms-from-iphone-api).
 
@@ -142,6 +145,27 @@ curl -X POST https://sparetext.dev/api/v1/messages \
 | AI agents | An MCP server you run with your own keys | A hosted MCP server: add its URL in Claude or ChatGPT and sign in |
 
 Twilio is still the right tool for marketing, thousands of texts a day, short codes, sender IDs or numbers in many countries. The full comparison, with Twilio's prices: [sparetext.dev/compare/twilio](https://sparetext.dev/compare/twilio).
+
+## Comparing textbee, httpSMS and SMSGate
+
+All four turn an Android phone into an SMS gateway with a REST API, and all four have a free way to start. Read from each project's own pages in December 2026.
+
+| | Sparetext | [textbee](https://github.com/textbee/textbee) | [httpSMS](https://github.com/NdoleStudio/httpsms) | [SMSGate](https://github.com/capcom6/android-sms-gateway) |
+|---|---|---|---|---|
+| Free | 1 phone, 300 texts a month | 1 phone, 300 a month, 50 a day | 200 texts a month | Free cloud server |
+| Android | Yes, 8 or newer | Yes, 7 or newer | Yes, 9 or newer | Yes, 5 or newer |
+| iPhone | Yes, through a Mac or a Shortcut | No | No | No |
+| MCP server for AI agents | Hosted, OAuth sign-in | Hosted with OAuth, or local | None for texting | No, a skill file |
+| Agent waits for a reply | Yes, up to 8 seconds a call | Yes, up to 55 seconds a call | Your own code | Your own code |
+| No signal when sending | Held, then sent when service is back, up to 30 minutes | Fails with the reason | Fails | Fails |
+| Open source | The [Android send and receive app](https://github.com/eliasayele/sparetext-android), GPL-3.0 | App and server, AGPL-3.0 | App and server, AGPL-3.0 | App and server, Apache-2.0 |
+| Run the server yourself | No | Yes, Docker and your own Firebase | Yes, Docker and your own Firebase | Yes, or on the phone itself |
+
+- **textbee or httpSMS** suit you when you want to host everything yourself.
+- **SMSGate** suits you when you want the API on the phone itself, or an old Android.
+- **Sparetext** suits you when you have an iPhone, code written for Twilio, or an AI agent that should text from your number, and you don't want to run a server.
+
+Each one in detail, with sources, [Sparetext and textbee](https://sparetext.dev/compare/textbee), [Sparetext and httpSMS](https://sparetext.dev/compare/httpsms), [Sparetext and SMSGate](https://sparetext.dev/compare/sms-gateway-for-android), or [all of them side by side](https://sparetext.dev/compare).
 
 ## The examples
 
@@ -187,7 +211,7 @@ Yes. [`wordpress/`](wordpress/) has a one-file plugin: it texts you about each n
 Yes. Each text the phone receives is posted to your URL as JSON, signed with HMAC-SHA256, and tried again for about 3 days if your server is down. [`python/webhook_receiver.py`](python/webhook_receiver.py) and [`node/webhook-receiver.mjs`](node/webhook-receiver.mjs) check the signature.
 
 **Is Sparetext open source?**
-The examples in this repository are MIT licensed. Sparetext itself is a hosted service, so there is no server for you to run.
+In part. The Android app that sends and receives is open source under GPL-3.0 in [sparetext-android](https://github.com/eliasayele/sparetext-android), and these examples are MIT licensed. The service, the iPhone app and the Mac app are closed, so there is no server for you to run.
 
 ## Good to know
 
@@ -199,6 +223,7 @@ The examples in this repository are MIT licensed. Sparetext itself is a hosted s
 
 ## More
 
+- [sparetext-android](https://github.com/eliasayele/sparetext-android), the open source Android app, and [sparetext-mcp](https://github.com/eliasayele/sparetext-mcp), the MCP server for AI agents
 - [API reference](https://sparetext.dev/docs) with every endpoint, webhook event and error
 - [OpenAPI 3.1 spec](https://sparetext.dev/openapi.json) for n8n, Make and code generators
 - [MCP server card](https://sparetext.dev/.well-known/mcp.json) and [llms.txt](https://sparetext.dev/llms.txt)

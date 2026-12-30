@@ -2,6 +2,8 @@
 
 Sparetext hosts a remote MCP server at **`https://sparetext.dev/mcp`** (Streamable HTTP, OAuth 2.1). Connect it to your assistant, sign in with your Sparetext account, and it can send texts, wait for replies and read conversations from your own Android phone or iPhone. Claude and ChatGPT ask you before each send.
 
+The server's own repository, with all 42 tools, one-click installs and a Claude Code plugin, is [sparetext-mcp](https://github.com/eliasayele/sparetext-mcp).
+
 There's nothing to install or host. Apps that can't sign in use an API key as a bearer token instead.
 
 Files to copy, in [`config/`](config/): [Cursor](config/cursor.mcp.json), [VS Code](config/vscode.mcp.json), [Claude Code](config/claude-code.mcp.json) (as `.mcp.json` in a project), [Codex](config/codex.config.toml), [Gemini CLI](config/gemini.settings.json). If you already have the file, add the `sparetext` entry to it instead of replacing it.
